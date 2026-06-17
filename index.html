@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>오늘 뭐 먹지?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Manrope:wght@400;500;600&family=Hanken+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS (Artisanal Professional Culinary) ── */
+:root {
+  --primary:             #030813;
+  --primary-container:   #1a202c;
+  --on-primary:          #ffffff;
+  --secondary:           #3a6758;
+  --secondary-container: #bcedda;
+  --on-secondary:        #ffffff;
+  --cta:                 #e25f11;
+  --cta-dark:            #c14e08;
+  --surface:             #f8f9fa;
+  --surface-low:         #f3f4f5;
+  --surface-card:        #ffffff;
+  --on-surface:          #191c1d;
+  --on-surface-variant:  #45474c;
+  --outline:             #76777c;
+  --outline-variant:     #c6c6cc;
+  --chip-selected-bg:    #030813;
+  --chip-selected-text:  #ffffff;
+  --chip-loc-bg:         #3a6758;
+  --chip-loc-text:       #ffffff;
+  --chip-hj-bg:          #e25f11;
+  --chip-hj-text:        #ffffff;
+  --r-sm:   4px;
+  --r-md:   6px;
+  --r-lg:   8px;
+  --r-full: 9999px;
+  --ff-serif: 'Source Serif 4', Georgia, serif;
+  --ff-body:  'Manrope', sans-serif;
+  --ff-label: 'Hanken Grotesk', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: var(--ff-body);
+  background: var(--surface);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.app {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 72px;
+}
+
+/* ── 헤더 ── */
+.header {
+  background: var(--primary);
+  padding: 16px 20px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.header-icon {
+  width: 32px; height: 32px;
+  background: var(--cta);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.header-text {}
+.header-title {
+  font-family: var(--ff-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--on-primary);
+  line-height: 1.2;
+}
+.header-subtitle {
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.04em;
+  margin-top: 1px;
+}
+.header-right {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  color: rgba(255,255,255,0.7);
+  transition: border-color 0.15s;
+}
+.header-right:hover { border-color: rgba(255,255,255,0.4); }
+
+/* ── 메인 콘텐츠 ── */
+.main { padding: 20px 16px 0; }
+
+/* ── 필터 카드 ── */
+.filter-card {
+  background: var(--surface-card);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.filter-section { margin-bottom: 20px; }
+.filter-section:last-child { margin-bottom: 0; }
+
+.filter-label {
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.filter-value {
+  font-family: var(--ff-label);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cta);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── 슬라이더 ── */
+.slider-wrap { display: flex; align-items: center; gap: 10px; }
+.slider-end {
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--outline);
+}
+input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 3px;
+  background: var(--outline-variant);
+  border-radius: var(--r-full);
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--cta);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(226,95,17,0.35);
+}
+
+/* ── 칩 그리드 (카테고리) ── */
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.chip-grid .chip { text-align: center; }
+
+/* ── 칩 행 (지역) — 2열 그리드 ── */
+.chip-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.chip-row .chip { text-align: center; }
+
+/* ── 칩 행 (해장) — 4열 균등 ── */
+.chip-row-hj { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.chip-row-hj .chip { text-align: center; }
+
+.chip {
+  font-family: var(--ff-label);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant);
+  background: var(--surface-low);
+  cursor: pointer;
+  user-select: none;
+  letter-spacing: 0.02em;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--outline); }
+
+/* 카테고리 선택 */
+#cat-chips .chip.on {
+  background: var(--chip-selected-bg);
+  border-color: var(--chip-selected-bg);
+  color: var(--chip-selected-text);
+}
+/* 지역 선택 */
+#loc-chips .chip.on {
+  background: var(--chip-loc-bg);
+  border-color: var(--chip-loc-bg);
+  color: var(--chip-loc-text);
+}
+/* 해장 선택 */
+#hj-chips .chip.on {
+  background: var(--chip-hj-bg);
+  border-color: var(--chip-hj-bg);
+  color: var(--chip-hj-text);
+}
+
+/* ── 구분선 ── */
+.filter-divider { height: 1px; background: var(--surface-low); margin: 0 -20px 20px; }
+
+/* ── CTA 버튼 ── */
+.cta-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--cta);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  font-family: var(--ff-label);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s;
+  margin-bottom: 28px;
+}
+.cta-btn:active { background: var(--cta-dark); }
+
+/* ── 결과 섹션 ── */
+.results-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.results-title {
+  font-family: var(--ff-serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--on-surface);
+  border-left: 3px solid var(--cta);
+  padding-left: 10px;
+  line-height: 1.2;
+}
+.results-count {
+  font-family: var(--ff-label);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--outline);
+}
+
+.empty-state {
+  background: var(--surface-card);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-lg);
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--outline);
+  font-family: var(--ff-body);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ── 식당 카드 ── */
+.rest-card {
+  background: var(--surface-card);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  margin-bottom: 10px;
+  position: relative;
+  transition: border-color 0.15s;
+}
+.rest-card.rank-1 {
+  border-left: 3px solid var(--cta);
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+}
+
+.rank-badge {
+  font-family: var(--ff-label);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--outline);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.card-dist-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-full);
+  padding: 3px 10px;
+}
+
+.card-name {
+  font-family: var(--ff-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--on-surface);
+  line-height: 1.25;
+  margin-bottom: 4px;
+  padding-right: 56px;
+}
+
+.card-tagline {
+  font-family: var(--ff-body);
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.card-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+
+.card-badge {
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--r-full);
+  letter-spacing: 0.02em;
+}
+.cb-cat  { background: var(--surface-low); color: var(--on-surface-variant); border: 1px solid var(--outline-variant); }
+.cb-hj-o { background: var(--secondary-container); color: var(--secondary); }
+.cb-hj-t { background: #fff3e0; color: #e65100; }
+.cb-hj-x { background: var(--surface-low); color: var(--outline); }
+.cb-loc  { background: var(--surface-low); color: var(--on-surface-variant); }
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--surface-low);
+  padding-top: 12px;
+}
+.card-rating {
+  font-family: var(--ff-label);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.star { color: #f59e0b; }
+.card-link {
+  font-family: var(--ff-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cta);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.results-footer {
+  font-family: var(--ff-label);
+  font-size: 12px;
+  color: var(--outline);
+  text-align: center;
+  padding: 8px 0 4px;
+  letter-spacing: 0.02em;
+}
+
+/* ── 하단 탭 ── */
+.bottom-tab {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface-card);
+  border-top: 1px solid var(--outline-variant);
+  display: flex;
+  z-index: 20;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 0 13px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--outline);
+  letter-spacing: 0.04em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.12s;
+}
+.tab-btn.active { color: var(--cta); }
+.tab-btn .tab-icon { font-size: 20px; }
+
+/* ── 페이지 ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Admin 로그인 ── */
+.admin-login {
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.admin-login h2 {
+  font-family: var(--ff-serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.admin-login p {
+  font-family: var(--ff-body);
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  line-height: 1.65;
+}
+.notice-box {
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-lg);
+  padding: 12px 14px;
+  font-family: var(--ff-body);
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  line-height: 1.6;
+}
+.notice-box strong { color: var(--on-surface); font-weight: 600; }
+
+.input-group { display: flex; flex-direction: column; gap: 5px; }
+.input-label {
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.text-input {
+  padding: 11px 13px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-sm);
+  font-family: var(--ff-body);
+  font-size: 14px;
+  color: var(--on-surface);
+  background: var(--surface-card);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.text-input:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 2px rgba(58,103,88,0.15);
+}
+select.text-input { background: var(--surface-card); }
+
+/* ── Admin 패널 ── */
+.admin-panel { padding: 0 16px 20px; }
+
+.admin-section-title {
+  font-family: var(--ff-serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--on-surface);
+  padding: 18px 0 12px;
+  border-bottom: 1px solid var(--surface-low);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-primary {
+  padding: 13px;
+  background: var(--cta);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  font-family: var(--ff-label);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primary:active { background: var(--cta-dark); }
+
+.btn-secondary {
+  padding: 9px 14px;
+  background: var(--surface-low);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-sm);
+  font-family: var(--ff-label);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-danger {
+  padding: 6px 11px;
+  background: #fff0f0;
+  color: #c0392b;
+  border: 1px solid #f5c6c6;
+  border-radius: var(--r-sm);
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-edit {
+  padding: 6px 11px;
+  background: #f0f4ff;
+  color: #2563eb;
+  border: 1px solid #bfcfff;
+  border-radius: var(--r-sm);
+  font-family: var(--ff-label);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-sm);
+  font-family: var(--ff-body);
+  font-size: 13px;
+  color: var(--on-surface);
+  outline: none;
+  margin-bottom: 8px;
+  background: var(--surface-card);
+}
+.search-input:focus { border-color: var(--secondary); }
+
+.rest-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--surface-low);
+  gap: 8px;
+  min-height: 56px;
+}
+.rest-info { flex: 1; min-width: 0; }
+.rest-name {
+  font-family: var(--ff-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rest-meta {
+  font-family: var(--ff-label);
+  font-size: 11px;
+  color: var(--outline);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+.rest-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+#rest-count {
+  font-family: var(--ff-label);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--outline);
+}
+
+/* ── 모달 ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3,8,19,0.55);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: var(--surface-card);
+  border-radius: 16px 16px 0 0;
+  width: 100%;
+  max-width: 480px;
+  padding: 20px 20px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-title {
+  font-family: var(--ff-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.modal-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+/* ── 토스트 ── */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--primary-container);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: var(--r-full);
+  font-family: var(--ff-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  opacity: 0;
+  transition: all 0.22s;
+  z-index: 200;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── 추가 폼 ── */
+.add-form-inner { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ 홈 페이지 ══ -->
+  <div class="page active" id="page-home">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-icon">🍽</div>
+        <div class="header-text">
+          <div class="header-title">오늘 뭐 먹지?</div>
+          <div class="header-subtitle" id="clock-sub">⏱ Loading...</div>
+        </div>
+      </div>
+      <div class="header-right" title="프로필">👤</div>
+    </div>
+
+    <div class="main">
+      <!-- 필터 카드 -->
+      <div class="filter-card">
+
+        <div class="filter-section">
+          <div class="filter-label">거리 설정 <span class="filter-value" id="dist-val">300m</span></div>
+          <div class="slider-wrap">
+            <span class="slider-end">100m</span>
+            <input type="range" min="1" max="11" value="3" step="1" id="dist-slider">
+            <span class="slider-end">1.1km</span>
+          </div>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-section">
+          <div class="filter-label">카테고리</div>
+          <div class="chip-grid" id="cat-chips">
+            <span class="chip on" data-val="전체">전체</span>
+            <span class="chip" data-val="한식">한식</span>
+            <span class="chip" data-val="중식">중식</span>
+            <span class="chip" data-val="일식">일식</span>
+            <span class="chip" data-val="분식">분식</span>
+            <span class="chip" data-val="양식">양식</span>
+            <span class="chip" data-val="샐러드">샐러드</span>
+            <span class="chip" data-val="기타">기타</span>
+          </div>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-section">
+          <div class="filter-label">위치 범위</div>
+          <div class="chip-row" id="loc-chips">
+            <span class="chip on" data-val="전체">전체</span>
+            <span class="chip" data-val="파인애비뉴">파인애비뉴</span>
+            <span class="chip" data-val="회사 맞은편">회사 맞은편</span>
+            <span class="chip" data-val="을지로/충무로 방향">을지로/충무로</span>
+            <span class="chip" data-val="명동방향">명동방향</span>
+            <span class="chip" data-val="종로방향">종로방향</span>
+            <span class="chip" data-val="지하상가">지하상가</span>
+            <span class="chip" data-val="-">기타</span>
+          </div>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-section">
+          <div class="filter-label">해장 여부</div>
+          <div class="chip-row-hj" id="hj-chips">
+            <span class="chip on" data-val="전체">전체</span>
+            <span class="chip" data-val="○">○ 강추</span>
+            <span class="chip" data-val="△">△ 가능</span>
+            <span class="chip" data-val="X">✕ 불가</span>
+          </div>
+        </div>
+
+      </div><!-- /.filter-card -->
+
+      <button class="cta-btn" onclick="recommend()">✨ 추천 결과 확인하기</button>
+
+      <!-- 결과 -->
+      <div id="results-section" style="display:none;">
+        <div class="results-header">
+          <span class="results-title">추천 맛집 리스트</span>
+          <span class="results-count" id="results-count"></span>
+        </div>
+        <div id="results-list"></div>
+        <div class="results-footer" id="results-footer"></div>
+      </div>
+
+      <div id="empty-placeholder">
+        <div class="empty-state">조건을 설정하고<br>추천 버튼을 눌러보세요 👆</div>
+      </div>
+
+    </div><!-- /.main -->
+  </div><!-- /#page-home -->
+
+  <!-- ══ Admin 페이지 ══ -->
+  <div class="page" id="page-admin">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-icon" style="background:var(--secondary);">⚙️</div>
+        <div class="header-text">
+          <div class="header-title">관리자</div>
+          <div class="header-subtitle" id="admin-subtitle">식당 데이터 관리</div>
+        </div>
+      </div>
+      <div class="header-right" onclick="adminLogout()" title="로그아웃" id="logout-btn" style="display:none;">🚪</div>
+    </div>
+
+    <!-- 로그인 -->
+    <div id="admin-login-view">
+      <div class="admin-login">
+        <h2>관리자 로그인</h2>
+        <p>식당 데이터를 수정하면 GitHub에 자동 저장되어<br>모든 사용자에게 즉시 반영됩니다.</p>
+
+        <div class="notice-box">
+          GitHub Personal Access Token 발급:<br>
+          <strong>Settings → Developer settings → Tokens (classic)</strong><br>
+          권한: <strong>repo</strong> 체크 후 생성
+        </div>
+
+        <div class="input-group">
+          <span class="input-label">관리자 비밀번호</span>
+          <input class="text-input" type="password" id="input-pw" placeholder="비밀번호 입력">
+        </div>
+        <div class="input-group">
+          <span class="input-label">GitHub Owner</span>
+          <input class="text-input" type="text" id="input-owner" placeholder="예: taesu75-alt">
+        </div>
+        <div class="input-group">
+          <span class="input-label">GitHub Repository</span>
+          <input class="text-input" type="text" id="input-repo" placeholder="예: Sikgwon">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Personal Access Token</span>
+          <input class="text-input" type="password" id="input-token" placeholder="ghp_xxxxxxxxxxxx">
+        </div>
+        <div class="input-group">
+          <span class="input-label">JSON 파일 경로</span>
+          <input class="text-input" type="text" id="input-filepath" placeholder="restaurants.json" value="restaurants.json">
+        </div>
+        <button class="btn-primary" onclick="adminLogin()">로그인</button>
+      </div>
+    </div>
+
+    <!-- 관리 패널 -->
+    <div id="admin-panel-view" style="display:none;">
+      <div class="admin-panel">
+
+        <div class="admin-section-title">
+          식당 추가
+          <button class="btn-secondary" onclick="toggleAddForm()" id="add-toggle-btn">＋ 펼치기</button>
+        </div>
+
+        <div id="add-form" style="display:none;">
+          <div class="add-form-inner">
+            <div class="input-group">
+              <span class="input-label">식당명 *</span>
+              <input class="text-input" type="text" id="add-name" placeholder="식당 이름">
+            </div>
+            <div class="two-col">
+              <div class="input-group">
+                <span class="input-label">카테고리 *</span>
+                <select class="text-input" id="add-cat">
+                  <option>한식</option><option>중식</option><option>일식</option>
+                  <option>분식</option><option>양식</option><option>샐러드</option><option>기타</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <span class="input-label">거리(m) *</span>
+                <input class="text-input" type="number" id="add-dist" placeholder="예: 150">
+              </div>
+            </div>
+            <div class="two-col">
+              <div class="input-group">
+                <span class="input-label">지역</span>
+                <select class="text-input" id="add-loc">
+                  <option>파인애비뉴</option><option>회사 맞은편</option>
+                  <option>을지로/충무로 방향</option><option>명동방향</option>
+                  <option>종로방향</option><option>지하상가</option><option>-</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <span class="input-label">해장</span>
+                <select class="text-input" id="add-hj">
+                  <option value="X">✕ 불가</option>
+                  <option value="○">○ 강추</option>
+                  <option value="△">△ 가능</option>
+                </select>
+              </div>
+            </div>
+            <div class="input-group">
+              <span class="input-label">대표메뉴 (선택)</span>
+              <input class="text-input" type="text" id="add-menu" placeholder="예: 육개장">
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="addRestaurant()">저장 → GitHub 반영</button>
+          </div>
+        </div>
+
+        <div class="admin-section-title">
+          식당 목록 관리
+          <span id="rest-count"></span>
+        </div>
+        <input class="search-input" type="text" id="admin-search" placeholder="🔍 식당 이름 검색..." oninput="renderAdminList()">
+        <div id="admin-list">
+          <div style="text-align:center;padding:24px;color:var(--outline);font-size:13px;">데이터 로딩 중...</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /#page-admin -->
+
+</div><!-- /.app -->
+
+<!-- ── 하단 탭 ── -->
+<div class="bottom-tab">
+  <button class="tab-btn active" id="tab-home" onclick="switchTab('home')">
+    <span class="tab-icon">🏠</span>
+    <span>홈</span>
+  </button>
+  <button class="tab-btn" id="tab-admin" onclick="switchTab('admin')">
+    <span class="tab-icon">⚙️</span>
+    <span>관리자</span>
+  </button>
+</div>
+
+<!-- ── 편집 모달 ── -->
+<div class="modal-overlay hidden" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">식당 정보 수정</div>
+    <input type="hidden" id="edit-idx">
+    <div class="input-group">
+      <span class="input-label">식당명</span>
+      <input class="text-input" type="text" id="edit-name">
+    </div>
+    <div class="two-col">
+      <div class="input-group">
+        <span class="input-label">카테고리</span>
+        <select class="text-input" id="edit-cat">
+          <option>한식</option><option>중식</option><option>일식</option>
+          <option>분식</option><option>양식</option><option>샐러드</option><option>기타</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <span class="input-label">거리(m)</span>
+        <input class="text-input" type="number" id="edit-dist">
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="input-group">
+        <span class="input-label">지역</span>
+        <select class="text-input" id="edit-loc">
+          <option>파인애비뉴</option><option>회사 맞은편</option>
+          <option>을지로/충무로 방향</option><option>명동방향</option>
+          <option>종로방향</option><option>지하상가</option><option>-</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <span class="input-label">해장</span>
+        <select class="text-input" id="edit-hj">
+          <option value="X">✕ 불가</option>
+          <option value="○">○ 강추</option>
+          <option value="△">△ 가능</option>
+        </select>
+      </div>
+    </div>
+    <div class="input-group">
+      <span class="input-label">대표메뉴</span>
+      <input class="text-input" type="text" id="edit-menu">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" style="flex:1;" onclick="saveEdit()">저장 → GitHub 반영</button>
+      <button class="btn-secondary" onclick="closeModal()">취소</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 설정 ──────────────────────────────
+const ADMIN_PASSWORD = 'hansol1234'; // ← 변경하세요
+// ──────────────────────────────────────
+
+let restaurants = [];
+let githubConfig = {};
+let fileSHA = '';
+
+// 랜덤 평점 (데이터에 없으므로 식당명 기반 시드)
+function pseudoRating(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffffffff;
+  return (4.0 + (Math.abs(h) % 10) / 10).toFixed(1);
+}
+function pseudoCount(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 17 + name.charCodeAt(i)) & 0xffffffff;
+  return 50 + (Math.abs(h) % 300);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  updateClock();
+  setInterval(updateClock, 30000);
+  loadFromGitHub();
+  const saved = localStorage.getItem('gh_config');
+  if (saved) {
+    const c = JSON.parse(saved);
+    document.getElementById('input-owner').value = c.owner || '';
+    document.getElementById('input-repo').value = c.repo || '';
+    document.getElementById('input-token').value = c.token || '';
+    document.getElementById('input-filepath').value = c.filepath || 'restaurants.json';
+  }
+});
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours(), m = String(now.getMinutes()).padStart(2,'0');
+  const ap = h < 12 ? '오전' : '오후';
+  const h12 = h % 12 || 12;
+  document.getElementById('clock-sub').textContent = `⏱ ${ap} ${h12}:${m}`;
+}
+
+async function loadFromGitHub() {
+  const saved = localStorage.getItem('gh_config');
+  if (!saved) { loadLocalFallback(); return; }
+  const cfg = JSON.parse(saved);
+  if (!cfg.owner || !cfg.repo) { loadLocalFallback(); return; }
+  try {
+    const url = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/${cfg.filepath || 'restaurants.json'}?t=${Date.now()}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('fetch failed');
+    restaurants = await res.json();
+  } catch (e) {
+    loadLocalFallback();
+  }
+}
+
+function loadLocalFallback() {
+  restaurants = INITIAL_DATA;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// 슬라이더
+document.getElementById('dist-slider').addEventListener('input', function () {
+  const v = parseInt(this.value);
+  document.getElementById('dist-val').textContent = v >= 11 ? '1.1km' : (v * 100) + 'm';
+});
+
+// 칩
+function setupChips(id, single) {
+  document.getElementById(id).addEventListener('click', function (e) {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    const val = chip.dataset.val;
+    if (val === '전체') {
+      this.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+    } else {
+      this.querySelector('[data-val="전체"]').classList.remove('on');
+      if (single) {
+        this.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+        chip.classList.add('on');
+      } else {
+        chip.classList.toggle('on');
+        if (!this.querySelector('.chip.on'))
+          this.querySelector('[data-val="전체"]').classList.add('on');
+      }
+    }
+  });
+}
+setupChips('cat-chips', false);
+setupChips('loc-chips', false);
+setupChips('hj-chips', true);
+
+function getSel(id) {
+  const vals = Array.from(document.querySelectorAll('#' + id + ' .chip.on')).map(c => c.dataset.val);
+  return vals.includes('전체') ? '전체' : vals;
+}
+
+// ── 추천 ──
+function recommend() {
+  const distMax = parseInt(document.getElementById('dist-slider').value) * 100;
+  const cats = getSel('cat-chips');
+  const locs = getSel('loc-chips');
+  const hjSel = getSel('hj-chips');
+
+  let pool = restaurants.filter(r => {
+    if (r.dist === null || r.dist > distMax) return false;
+    if (cats !== '전체' && !cats.includes(r.cat)) return false;
+    if (locs !== '전체' && !locs.includes(r.loc)) return false;
+    if (hjSel !== '전체' && !hjSel.includes(r.hj)) return false;
+    return true;
+  });
+
+  document.getElementById('empty-placeholder').style.display = 'none';
+  document.getElementById('results-section').style.display = 'block';
+
+  if (pool.length === 0) {
+    document.getElementById('results-list').innerHTML =
+      '<div class="empty-state">조건에 맞는 식당이 없어요 😢<br>거리나 조건을 넓혀보세요</div>';
+    document.getElementById('results-count').textContent = '';
+    document.getElementById('results-footer').textContent = '';
+    return;
+  }
+
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  const picks = pool.slice(0, Math.min(2, pool.length));
+  document.getElementById('results-count').textContent = `총 ${pool.length}곳`;
+  document.getElementById('results-list').innerHTML = picks.map((r, i) => cardHTML(r, i + 1)).join('');
+  document.getElementById('results-footer').textContent =
+    pool.length > 2 ? '버튼을 다시 누르면 새로 추천합니다 🔄' : '';
+
+  document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function hjBadge(hj) {
+  if (hj === '○') return `<span class="card-badge cb-hj-o">해장: ○강추</span>`;
+  if (hj === '△') return `<span class="card-badge cb-hj-t">해장: △가능</span>`;
+  return `<span class="card-badge cb-hj-x">해장: ✕불가</span>`;
+}
+
+function cardHTML(r, rank) {
+  const distStr = r.dist >= 1000 ? (r.dist / 1000).toFixed(1) + 'km' : r.dist + 'm';
+  const rating = pseudoRating(r.name);
+  const count = pseudoCount(r.name);
+  const tagline = r.menu ? `대표메뉴: ${r.menu}` : `${r.loc} 위치의 ${r.cat} 식당`;
+  const accentClass = rank === 1 ? ' rank-1' : '';
+  const rankLabel = rank === 1 ? '🥇 1순위 추천' : '🥈 2순위 추천';
+  return `
+    <div class="rest-card${accentClass}">
+      <div class="rank-badge">${rankLabel}</div>
+      <span class="card-dist-badge">${distStr}</span>
+      <div class="card-name">${r.name}</div>
+      <div class="card-tagline">${tagline}</div>
+      <div class="card-chips">
+        <span class="card-badge cb-cat">${r.cat}</span>
+        ${hjBadge(r.hj)}
+        <span class="card-badge cb-loc">${r.loc}</span>
+      </div>
+      <div class="card-footer">
+        <div class="card-rating"><span class="star">★</span> ${rating} <span style="font-weight:400;color:var(--outline)">(${count})</span></div>
+        <div class="card-link" onclick="showDetail('${r.name.replace(/'/g,"\\'")}')">상세보기 ›</div>
+      </div>
+    </div>`;
+}
+
+function showDetail(name) {
+  const r = restaurants.find(x => x.name === name);
+  if (!r) return;
+  const distStr = r.dist >= 1000 ? (r.dist / 1000).toFixed(1) + 'km' : r.dist + 'm';
+  alert(`${r.name}\n\n카테고리: ${r.cat}\n거리: ${distStr}\n위치: ${r.loc}\n해장: ${r.hj === '○' ? '강추' : r.hj === '△' ? '가능' : '불가'}${r.menu ? '\n대표메뉴: ' + r.menu : ''}`);
+}
+
+// ── Admin ──
+function adminLogin() {
+  const pw = document.getElementById('input-pw').value;
+  const owner = document.getElementById('input-owner').value.trim();
+  const repo = document.getElementById('input-repo').value.trim();
+  const token = document.getElementById('input-token').value.trim();
+  const filepath = document.getElementById('input-filepath').value.trim() || 'restaurants.json';
+  if (pw !== ADMIN_PASSWORD) { showToast('비밀번호가 올바르지 않습니다'); return; }
+  if (!owner || !repo || !token) { showToast('GitHub 설정을 모두 입력해주세요'); return; }
+  githubConfig = { owner, repo, token, filepath };
+  localStorage.setItem('gh_config', JSON.stringify(githubConfig));
+  sessionStorage.setItem('admin_ok', '1');
+  showAdminPanel();
+  loadFromGitHub().then(() => renderAdminList());
+}
+
+function showAdminPanel() {
+  document.getElementById('admin-login-view').style.display = 'none';
+  document.getElementById('admin-panel-view').style.display = 'block';
+  document.getElementById('logout-btn').style.display = 'flex';
+  document.getElementById('admin-subtitle').textContent = `${githubConfig.owner}/${githubConfig.repo}`;
+}
+
+function adminLogout() {
+  sessionStorage.removeItem('admin_ok');
+  document.getElementById('admin-login-view').style.display = 'block';
+  document.getElementById('admin-panel-view').style.display = 'none';
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('admin-subtitle').textContent = '식당 데이터 관리';
+}
+
+document.getElementById('tab-admin').addEventListener('click', () => {
+  const saved = localStorage.getItem('gh_config');
+  if (saved && sessionStorage.getItem('admin_ok')) {
+    githubConfig = JSON.parse(saved);
+    showAdminPanel();
+    renderAdminList();
+  } else if (saved) {
+    const c = JSON.parse(saved);
+    document.getElementById('input-owner').value = c.owner || '';
+    document.getElementById('input-repo').value = c.repo || '';
+    document.getElementById('input-token').value = c.token || '';
+    document.getElementById('input-filepath').value = c.filepath || 'restaurants.json';
+  }
+});
+
+function renderAdminList() {
+  const q = document.getElementById('admin-search').value.toLowerCase();
+  const filtered = restaurants.filter(r => r.name.toLowerCase().includes(q));
+  document.getElementById('rest-count').textContent = `${filtered.length} / ${restaurants.length}개`;
+  if (filtered.length === 0) {
+    document.getElementById('admin-list').innerHTML = '<div style="text-align:center;padding:20px;color:var(--outline);font-size:13px;">검색 결과 없음</div>';
+    return;
+  }
+  document.getElementById('admin-list').innerHTML = filtered.map(r => {
+    const idx = restaurants.indexOf(r);
+    const distStr = r.dist >= 1000 ? (r.dist/1000).toFixed(1)+'km' : r.dist+'m';
+    return `<div class="rest-item">
+      <div class="rest-info">
+        <div class="rest-name">${r.name}</div>
+        <div class="rest-meta">${r.cat} · ${distStr} · ${r.loc} · 해장 ${r.hj}</div>
+      </div>
+      <div class="rest-actions">
+        <button class="btn-edit" onclick="openEdit(${idx})">수정</button>
+        <button class="btn-danger" onclick="deleteRestaurant(${idx})">삭제</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleAddForm() {
+  const f = document.getElementById('add-form');
+  const b = document.getElementById('add-toggle-btn');
+  if (f.style.display === 'none') { f.style.display='block'; b.textContent='－ 접기'; }
+  else { f.style.display='none'; b.textContent='＋ 펼치기'; }
+}
+
+async function addRestaurant() {
+  const name = document.getElementById('add-name').value.trim();
+  const dist = parseInt(document.getElementById('add-dist').value);
+  if (!name || isNaN(dist)) { showToast('식당명과 거리는 필수입니다'); return; }
+  restaurants.push({ name, loc: document.getElementById('add-loc').value, cat: document.getElementById('add-cat').value,
+    menu: document.getElementById('add-menu').value.trim() || null, dist, hj: document.getElementById('add-hj').value });
+  restaurants.sort((a,b) => (a.dist||9999)-(b.dist||9999));
+  const ok = await pushToGitHub('식당 추가: ' + name);
+  if (ok) { showToast('✅ ' + name + ' 추가 완료'); renderAdminList();
+    document.getElementById('add-name').value=''; document.getElementById('add-dist').value=''; document.getElementById('add-menu').value=''; }
+}
+
+async function deleteRestaurant(idx) {
+  const name = restaurants[idx].name;
+  if (!confirm(`"${name}"을(를) 삭제할까요?`)) return;
+  restaurants.splice(idx, 1);
+  const ok = await pushToGitHub('식당 삭제: ' + name);
+  if (ok) { showToast('🗑️ ' + name + ' 삭제 완료'); renderAdminList(); }
+}
+
+function openEdit(idx) {
+  const r = restaurants[idx];
+  document.getElementById('edit-idx').value = idx;
+  document.getElementById('edit-name').value = r.name;
+  document.getElementById('edit-dist').value = r.dist||'';
+  document.getElementById('edit-menu').value = r.menu||'';
+  setSelVal('edit-cat', r.cat); setSelVal('edit-loc', r.loc); setSelVal('edit-hj', r.hj);
+  document.getElementById('edit-modal').classList.remove('hidden');
+}
+function setSelVal(id, val) {
+  const s = document.getElementById(id);
+  for (let o of s.options) { if (o.value===val||o.text===val) { s.value=o.value; break; } }
+}
+async function saveEdit() {
+  const idx = parseInt(document.getElementById('edit-idx').value);
+  const dist = parseInt(document.getElementById('edit-dist').value);
+  if (isNaN(dist)) { showToast('거리를 숫자로 입력해주세요'); return; }
+  restaurants[idx] = { name: document.getElementById('edit-name').value.trim(),
+    loc: document.getElementById('edit-loc').value, cat: document.getElementById('edit-cat').value,
+    menu: document.getElementById('edit-menu').value.trim()||null, dist, hj: document.getElementById('edit-hj').value };
+  restaurants.sort((a,b)=>(a.dist||9999)-(b.dist||9999));
+  const ok = await pushToGitHub('식당 수정: ' + restaurants[idx].name);
+  if (ok) { showToast('✅ 수정 완료'); closeModal(); renderAdminList(); }
+}
+function closeModal() { document.getElementById('edit-modal').classList.add('hidden'); }
+document.getElementById('edit-modal').addEventListener('click', function(e) { if(e.target===this) closeModal(); });
+
+// ── GitHub API ──
+async function pushToGitHub(msg) {
+  const { owner, repo, token, filepath } = githubConfig;
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filepath}`;
+  showToast('⏳ GitHub에 저장 중...');
+  try {
+    const getRes = await fetch(apiUrl, { headers: { 'Authorization':'token '+token, 'Accept':'application/vnd.github.v3+json' } });
+    let sha = fileSHA;
+    if (getRes.ok) { const m = await getRes.json(); sha = m.sha; fileSHA = sha; }
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(restaurants, null, 2))));
+    const putRes = await fetch(apiUrl, { method:'PUT',
+      headers: { 'Authorization':'token '+token, 'Accept':'application/vnd.github.v3+json', 'Content-Type':'application/json' },
+      body: JSON.stringify({ message: msg, content, sha: sha||undefined }) });
+    if (!putRes.ok) { const e=await putRes.json(); throw new Error(e.message||'API 오류'); }
+    const result = await putRes.json();
+    fileSHA = result.content.sha;
+    return true;
+  } catch(e) { showToast('❌ 저장 실패: '+e.message); return false; }
+}
+
+// ── 토스트 ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── 초기 데이터 ──
+const INITIAL_DATA = [{"name":"바오차이","loc":"파인애비뉴","cat":"중식","menu":null,"dist":24,"hj":"○"},{"name":"쉐프가 만든 떡볶이","loc":"파인애비뉴","cat":"분식","menu":null,"dist":24,"hj":"△"},{"name":"황소","loc":"회사 맞은편","cat":"한식","menu":null,"dist":59,"hj":"△"},{"name":"을지로 전주옥","loc":"회사 맞은편","cat":"한식","menu":null,"dist":60,"hj":"○"},{"name":"김가네(을지로3가점)","loc":"회사 맞은편","cat":"한식","menu":null,"dist":62,"hj":"△"},{"name":"경성면옥 을지로점","loc":"회사 맞은편","cat":"한식","menu":"육개장","dist":63,"hj":"○"},{"name":"용대리 황태해장국","loc":"회사 맞은편","cat":"한식","menu":null,"dist":63,"hj":"○"},{"name":"써브웨이(을지로3가점)","loc":"회사 맞은편","cat":"양식","menu":null,"dist":70,"hj":"X"},{"name":"부산아지매국밥 파인애비뉴점","loc":"파인애비뉴","cat":"한식","menu":null,"dist":78,"hj":"○"},{"name":"가야성","loc":"회사 맞은편","cat":"중식","menu":null,"dist":80,"hj":"○"},{"name":"훅트포케(을지로)","loc":"회사 맞은편","cat":"양식","menu":null,"dist":81,"hj":"X"},{"name":"홍스 황금족발","loc":"회사 맞은편","cat":"한식","menu":"해장국","dist":81,"hj":"○"},{"name":"토마토김밥","loc":"파인애비뉴","cat":"분식","menu":null,"dist":82,"hj":"△"},{"name":"[빌앤쿡 을지로] 챙길밥","loc":"파인애비뉴","cat":"한식","menu":null,"dist":82,"hj":"X"},{"name":"[빌앤쿡 을지로] 창화당","loc":"파인애비뉴","cat":"한식","menu":null,"dist":84,"hj":"X"},{"name":"난로은희(을지로)","loc":"파인애비뉴","cat":"한식","menu":null,"dist":84,"hj":"X"},{"name":"복천","loc":"을지로/충무로 방향","cat":"일식","menu":"돈까스","dist":85,"hj":"X"},{"name":"양평해장국(을지로점)","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":86,"hj":"○"},{"name":"풍류(백병원점)","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":93,"hj":"△"},{"name":"창강한식","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":96,"hj":"△"},{"name":"창고43(명동점)","loc":"파인애비뉴","cat":"한식","menu":null,"dist":97,"hj":"○"},{"name":"한국관","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":101,"hj":"△"},{"name":"소풍골뱅이","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":110,"hj":"X"},{"name":"에비소아 우동 을지로점","loc":"을지로/충무로 방향","cat":"일식","menu":"우동","dist":112,"hj":"△"},{"name":"한식공간 소반","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":116,"hj":"X"},{"name":"태평옥","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":118,"hj":"△"},{"name":"홍차오","loc":"을지로/충무로 방향","cat":"중식","menu":null,"dist":119,"hj":"○"},{"name":"예전명가","loc":"회사 맞은편","cat":"한식","menu":null,"dist":123,"hj":"○"},{"name":"신세계분식","loc":"을지로/충무로 방향","cat":"분식","menu":null,"dist":132,"hj":"△"},{"name":"샐러디(을지로3가역점)","loc":"을지로/충무로 방향","cat":"샐러드","menu":null,"dist":140,"hj":"X"},{"name":"솔내음 명동 을지로점","loc":"을지로/충무로 방향","cat":"한식","menu":"솥밥","dist":142,"hj":"X"},{"name":"남강","loc":"을지로/충무로 방향","cat":"중식","menu":null,"dist":143,"hj":"○"},{"name":"이조식탁","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":144,"hj":"△"},{"name":"서울삼계탕","loc":"을지로/충무로 방향","cat":"한식","menu":"삼계탕","dist":145,"hj":"△"},{"name":"광화문 수제비","loc":"을지로/충무로 방향","cat":"한식","menu":"수제비","dist":145,"hj":"○"},{"name":"원당감자탕(충무로점)","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":147,"hj":"○"},{"name":"을지로술집","loc":"을지로/충무로 방향","cat":"일식","menu":null,"dist":149,"hj":"△"},{"name":"성수라(을지로점)","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":152,"hj":"X"},{"name":"그라츠과자점 and 김밥이랑 국수랑","loc":"지하상가","cat":"분식","menu":null,"dist":165,"hj":"X"},{"name":"상우가든","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":168,"hj":"△"},{"name":"우촌","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":172,"hj":"○"},{"name":"명인돈까스","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":176,"hj":"X"},{"name":"아비꼬(대신증권디스트릭스M점)","loc":"명동방향","cat":"한식","menu":null,"dist":184,"hj":"X"},{"name":"미궁(중화요리)","loc":"종로방향","cat":"중식","menu":null,"dist":186,"hj":"○"},{"name":"용호낙지(명동점)","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":187,"hj":"X"},{"name":"차차명동","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":193,"hj":"X"},{"name":"유부남(을지로)","loc":"을지로/충무로 방향","cat":"일식","menu":null,"dist":194,"hj":"△"},{"name":"액츠샐러드","loc":"-","cat":"샐러드","menu":null,"dist":199,"hj":"X"},{"name":"더타코부스 을지로점","loc":"을지로/충무로 방향","cat":"기타","menu":"타코","dist":217,"hj":"X"},{"name":"갓잇(을지로점)","loc":"을지로/충무로 방향","cat":"기타","menu":"타코","dist":246,"hj":"X"},{"name":"부자돈까스","loc":"을지로/충무로 방향","cat":"일식","menu":"돈까스","dist":259,"hj":"X"},{"name":"진작","loc":"을지로/충무로 방향","cat":"일식","menu":null,"dist":261,"hj":"X"},{"name":"끼니야봉","loc":"을지로/충무로 방향","cat":"분식","menu":"김밥","dist":276,"hj":"X"},{"name":"프랭크버거(명동성당점)","loc":"명동방향","cat":"양식","menu":"햄버거","dist":295,"hj":"X"},{"name":"명품을지순대국","loc":"을지로/충무로 방향","cat":"한식","menu":"순대국","dist":309,"hj":"○"},{"name":"을지다락(을지로)","loc":"을지로/충무로 방향","cat":"양식","menu":"오므라이스","dist":320,"hj":"X"},{"name":"써브웨이(명동성당점)","loc":"명동방향","cat":"양식","menu":null,"dist":323,"hj":"X"},{"name":"미당순두부","loc":"종로방향","cat":"한식","menu":"순두부","dist":326,"hj":"○"},{"name":"육수당(충무로점)","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":340,"hj":"○"},{"name":"선어도(청계천삼일빌딩)","loc":"종로방향","cat":"한식","menu":"회정식","dist":344,"hj":"X"},{"name":"서울익스프레스88","loc":"종로방향","cat":"중식","menu":null,"dist":351,"hj":"△"},{"name":"을지로 구전","loc":"을지로/충무로 방향","cat":"한식","menu":"곱창전골","dist":352,"hj":"○"},{"name":"오한수우육면가 중구점","loc":"을지로/충무로 방향","cat":"중식","menu":null,"dist":355,"hj":"○"},{"name":"한일식당","loc":"종로방향","cat":"한식","menu":"생선구이","dist":355,"hj":"X"},{"name":"숯불닭갈비 지토피아","loc":"-","cat":"한식","menu":null,"dist":355,"hj":"X"},{"name":"수월가","loc":"을지로/충무로 방향","cat":"한식","menu":"오징어볶음","dist":358,"hj":"X"},{"name":"멘츠루(을지로점)","loc":"을지로/충무로 방향","cat":"일식","menu":"라멘","dist":360,"hj":"△"},{"name":"어게인리프레쉬(종각점)","loc":"종로방향","cat":"샐러드","menu":"포케","dist":362,"hj":"X"},{"name":"이복희해장 종로직영점","loc":"종로방향","cat":"한식","menu":"해장국","dist":369,"hj":"○"},{"name":"천상계 닭매운탕","loc":"을지로/충무로 방향","cat":"한식","menu":"닭매운탕","dist":373,"hj":"○"},{"name":"일산 닭 칼국수","loc":"종로방향","cat":"한식","menu":"닭칼국수","dist":374,"hj":"○"},{"name":"광화문특고기청동점","loc":"명동방향","cat":"한식","menu":null,"dist":375,"hj":"X"},{"name":"아그라(센터원점)","loc":"종로방향","cat":"기타","menu":null,"dist":376,"hj":"X"},{"name":"노야(센터원점)","loc":"종로방향","cat":"일식","menu":null,"dist":376,"hj":"X"},{"name":"슬로우캘리 을지로점","loc":"종로방향","cat":"샐러드","menu":null,"dist":380,"hj":"X"},{"name":"서동관","loc":"을지로/충무로 방향","cat":"중식","menu":null,"dist":380,"hj":"○"},{"name":"제주상회","loc":"을지로/충무로 방향","cat":"한식","menu":"고기국수","dist":381,"hj":"○"},{"name":"크레이지후라이(센터원점)","loc":"종로방향","cat":"분식","menu":"즉석떡볶이","dist":383,"hj":"X"},{"name":"비카인드반미","loc":"을지로/충무로 방향","cat":"기타","menu":null,"dist":383,"hj":"X"},{"name":"강남교자(센터원점)","loc":"종로방향","cat":"한식","menu":"칼국수","dist":383,"hj":"△"},{"name":"육전국밥 종로3가역점","loc":"종로방향","cat":"한식","menu":null,"dist":385,"hj":"△"},{"name":"본죽&비빔밥 명동2호점","loc":"명동방향","cat":"한식","menu":null,"dist":391,"hj":"△"},{"name":"고량주관","loc":"종로방향","cat":"중식","menu":null,"dist":391,"hj":"○"},{"name":"능라도(명동)","loc":"명동방향","cat":"한식","menu":"냉면","dist":392,"hj":"△"},{"name":"초반식당","loc":"을지로/충무로 방향","cat":"한식","menu":"차돌된장찌개","dist":396,"hj":"△"},{"name":"뚝배기집(종로)","loc":"종로방향","cat":"한식","menu":null,"dist":409,"hj":"△"},{"name":"육결","loc":"종로방향","cat":"한식","menu":"돼지국밥","dist":413,"hj":"○"},{"name":"롤링파스타(종로점)","loc":"종로방향","cat":"양식","menu":null,"dist":414,"hj":"X"},{"name":"맥도날드(명동점)","loc":"명동방향","cat":"양식","menu":null,"dist":422,"hj":"X"},{"name":"싸다김밥(종로관철점)","loc":"종로방향","cat":"분식","menu":null,"dist":424,"hj":"X"},{"name":"옛 할머니국수","loc":"명동방향","cat":"한식","menu":null,"dist":431,"hj":"△"},{"name":"맘스터치랩(명동점)","loc":"명동방향","cat":"양식","menu":null,"dist":438,"hj":"X"},{"name":"푸드카페 김밥천국(종로2가)","loc":"종로방향","cat":"분식","menu":null,"dist":442,"hj":"△"},{"name":"옷어밥 을지로입구지하쇼핑센터","loc":"지하상가","cat":"분식","menu":"삼각김밥","dist":446,"hj":"X"},{"name":"김삼보 제주생고기 & 김치찌개","loc":"종로방향","cat":"한식","menu":null,"dist":446,"hj":"○"},{"name":"세광양대창(을지로점)","loc":"명동방향","cat":"한식","menu":"소갈비정식","dist":446,"hj":"X"},{"name":"신의주찹쌀순대(명동점)","loc":"명동방향","cat":"한식","menu":null,"dist":446,"hj":"○"},{"name":"몽중헌(페럼타워점)","loc":"종로방향","cat":"중식","menu":null,"dist":454,"hj":"X"},{"name":"버거킹(종로점)","loc":"종로방향","cat":"양식","menu":null,"dist":458,"hj":"X"},{"name":"바이더씨","loc":"명동방향","cat":"양식","menu":"파스타","dist":453,"hj":"X"},{"name":"1992덮밥&짜글이","loc":"명동방향","cat":"한식","menu":null,"dist":447,"hj":"X"},{"name":"강릉장칼국수&보쌈","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":463,"hj":"○"},{"name":"츠야카츠 충무로 본점","loc":"을지로/충무로 방향","cat":"일식","menu":null,"dist":464,"hj":"X"},{"name":"장금이전집","loc":"명동방향","cat":"한식","menu":null,"dist":465,"hj":"△"},{"name":"너비집","loc":"명동방향","cat":"한식","menu":null,"dist":466,"hj":"X"},{"name":"전주식당(종로3가)","loc":"종로방향","cat":"한식","menu":"생선구이","dist":475,"hj":"X"},{"name":"본도시락 종각점","loc":"종로방향","cat":"한식","menu":null,"dist":479,"hj":"X"},{"name":"옥수동화덕피자(종각)","loc":"종로방향","cat":"양식","menu":null,"dist":496,"hj":"X"},{"name":"라온","loc":"명동방향","cat":"한식","menu":null,"dist":497,"hj":"△"},{"name":"슬로우캘리 충무로점","loc":"을지로/충무로 방향","cat":"샐러드","menu":null,"dist":504,"hj":"X"},{"name":"르브와 종로점","loc":"종로방향","cat":"양식","menu":"파스타","dist":506,"hj":"X"},{"name":"원조 차돌박힌쭈꾸미 본점","loc":"종로방향","cat":"한식","menu":null,"dist":507,"hj":"X"},{"name":"미쓰족발(서울명동점)","loc":"명동방향","cat":"한식","menu":"보쌈정식","dist":512,"hj":"X"},{"name":"콩뼈숯뼈감자탕","loc":"명동방향","cat":"한식","menu":"감자탕","dist":513,"hj":"○"},{"name":"유천냉면(명동점)","loc":"명동방향","cat":"한식","menu":"물냉면/순대국","dist":517,"hj":"○"},{"name":"153구포국수 명동1호점","loc":"명동방향","cat":"한식","menu":null,"dist":517,"hj":"△"},{"name":"왕비집(명동본점)","loc":"명동방향","cat":"한식","menu":null,"dist":524,"hj":"X"},{"name":"153구포국수(종로점)","loc":"종로방향","cat":"한식","menu":null,"dist":527,"hj":"△"},{"name":"몽돌이네","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":534,"hj":"△"},{"name":"맥도날드(종로3가점)","loc":"종로방향","cat":"양식","menu":null,"dist":539,"hj":"X"},{"name":"샐러디(종로광교점)","loc":"종로방향","cat":"샐러드","menu":null,"dist":540,"hj":"X"},{"name":"마라공방(을지로입구)","loc":"종로방향","cat":"중식","menu":null,"dist":557,"hj":"○"},{"name":"김밥천국(을지로점)","loc":"종로방향","cat":"한식","menu":null,"dist":557,"hj":"X"},{"name":"이태리부대찌개(종각역점)","loc":"종로방향","cat":"한식","menu":null,"dist":567,"hj":"○"},{"name":"충무로칼국수","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":579,"hj":"○"},{"name":"남기남부대찌개","loc":"명동방향","cat":"한식","menu":null,"dist":579,"hj":"○"},{"name":"무쇠옥 종각본점","loc":"종로방향","cat":"한식","menu":null,"dist":596,"hj":"△"},{"name":"보배반점(을지로점)","loc":"을지로/충무로 방향","cat":"중식","menu":null,"dist":599,"hj":"○"},{"name":"롯데리아 소공2호","loc":"명동방향","cat":"양식","menu":null,"dist":608,"hj":"X"},{"name":"식당진","loc":"명동방향","cat":"일식","menu":"가츠동","dist":625,"hj":"X"},{"name":"종로반상회","loc":"종로방향","cat":"한식","menu":"제육반상","dist":630,"hj":"X"},{"name":"[인현동] 김가네(학동마을점)","loc":"을지로/충무로 방향","cat":"분식","menu":null,"dist":676,"hj":"△"},{"name":"[인현동] 신가네숯불갈비","loc":"을지로/충무로 방향","cat":"한식","menu":null,"dist":631,"hj":"△"},{"name":"일미식당(일미정)","loc":"명동방향","cat":"중식","menu":"생선구이","dist":639,"hj":"X"},{"name":"[인현동] 청솔","loc":"을지로/충무로 방향","cat":"한식","menu":"쌈밥","dist":640,"hj":"△"},{"name":"해밀가","loc":"종로방향","cat":"한식","menu":"대파닭곰탕","dist":654,"hj":"○"},{"name":"종각한우","loc":"종로방향","cat":"한식","menu":"갈비탕/비빔밥","dist":663,"hj":"△"},{"name":"돈존 참나무 장작구이","loc":"종로방향","cat":"한식","menu":"오리","dist":670,"hj":"X"},{"name":"반갑다하대포","loc":"종로방향","cat":"한식","menu":"묵은지김치찌개","dist":672,"hj":"△"},{"name":"아키나이제면","loc":"명동방향","cat":"일식","menu":"우동","dist":675,"hj":"△"},{"name":"신가원설렁탕&제주본가","loc":"종로방향","cat":"한식","menu":null,"dist":676,"hj":"○"},{"name":"가쯔야(시청점)","loc":"종로방향","cat":"일식","menu":null,"dist":682,"hj":"X"},{"name":"삼숙이라면","loc":"종로방향","cat":"분식","menu":null,"dist":701,"hj":"○"},{"name":"보돌미역(종로타워점)","loc":"종로방향","cat":"한식","menu":null,"dist":712,"hj":"○"},{"name":"얼큰수제비(명동)","loc":"명동방향","cat":"한식","menu":null,"dist":713,"hj":"○"},{"name":"포브라더스(종로타워점)","loc":"종로방향","cat":"기타","menu":null,"dist":719,"hj":"○"},{"name":"101번지 남산돈까스(종로타워점)","loc":"종로방향","cat":"양식","menu":null,"dist":719,"hj":"X"},{"name":"노브랜드버거(을지로4가역점)","loc":"을지로/충무로 방향","cat":"양식","menu":null,"dist":726,"hj":"X"},{"name":"리원","loc":"명동방향","cat":"중식","menu":null,"dist":730,"hj":"○"},{"name":"슬로우캘리(을지트윈타워점)","loc":"을지로/충무로 방향","cat":"샐러드","menu":null,"dist":734,"hj":"X"},{"name":"KFC 충무로역","loc":"을지로/충무로 방향","cat":"양식","menu":null,"dist":737,"hj":"X"},{"name":"강남면옥(인사점)","loc":"종로방향","cat":"한식","menu":null,"dist":750,"hj":"△"},{"name":"육전당","loc":"명동방향","cat":"한식","menu":"육전국밥","dist":765,"hj":"○"},{"name":"헤이준쌀국수(스테이트타워명동)","loc":"명동방향","cat":"기타","menu":null,"dist":836,"hj":"○"},{"name":"신승관","loc":"종로방향","cat":"중식","menu":null,"dist":973,"hj":"○"},{"name":"강창구찹쌀순대 종로점","loc":"종로방향","cat":"한식","menu":null,"dist":978,"hj":"○"},{"name":"헤르지아 남산","loc":"명동방향","cat":"양식","menu":null,"dist":1100,"hj":"X"}];
+</script>
+</body>
+</html>
